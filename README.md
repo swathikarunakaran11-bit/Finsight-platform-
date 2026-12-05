@@ -150,7 +150,7 @@ pytest -v
 
 ## Screenshots
 
-Place captured dashboard screenshots in `screenshots/` (e.g., `overview.png`, `blindspot_investigation.png`, `model_performance.png`).
+Place captured dashboard screenshots in `screenshots/` (e.g., `overview.png`, `merchant count.png`, `model performance.png`).
 
 ---
 
