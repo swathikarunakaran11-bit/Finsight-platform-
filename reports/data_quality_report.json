@@ -1,0 +1,224 @@
+{
+  "generated_at_utc": "2026-12-05T01:05:49.950073+00:00",
+  "dataset_provenance": {
+    "name": "Synthetic Banking Transaction Dataset with Multi-Pattern Fraud Labels for Machine Learning Research",
+    "version": "2",
+    "doi": "10.17632/ktbthg777x.2",
+    "source_url": "https://data.mendeley.com/datasets/ktbthg777x/2",
+    "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International)",
+    "authors": "Md Mehedi Hasan, Maria Rashid (Daffodil International University)",
+    "synthetic_notice": "Fully synthetic financial transaction dataset for research and educational use; not real customer banking data."
+  },
+  "original_row_count": 1000000,
+  "processed_row_count": 1000000,
+  "date_range_utc": {
+    "min": "2024-10-30 20:56:15+00:00",
+    "max": "2025-10-30 20:54:55+00:00"
+  },
+  "schema_validation": {
+    "is_valid": true,
+    "missing_columns": [],
+    "extra_columns": [],
+    "column_count": 17,
+    "dtypes": {
+      "transaction_id": "string",
+      "timestamp": "datetime64[us, UTC]",
+      "customer_id": "string",
+      "card_id": "string",
+      "device_id": "string",
+      "ip_address": "string",
+      "merchant_id": "string",
+      "merchant_category": "string",
+      "merchant_country": "string",
+      "merchant_city": "string",
+      "merchant_latitude": "float64",
+      "merchant_longitude": "float64",
+      "transaction_type": "string",
+      "amount": "float64",
+      "currency": "string",
+      "is_fraud": "int8",
+      "fraud_type": "string"
+    }
+  },
+  "duplicate_summary": {
+    "exact_duplicate_rows": 0,
+    "duplicate_transaction_ids": 0
+  },
+  "missing_value_summary": {
+    "transaction_id": {
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "timestamp": {
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "customer_id": {
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "card_id": {
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "device_id": {
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "ip_address": {
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "merchant_id": {
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "merchant_category": {
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "merchant_country": {
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "merchant_city": {
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "merchant_latitude": {
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "merchant_longitude": {
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "transaction_type": {
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "amount": {
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "currency": {
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "is_fraud": {
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "fraud_type": {
+      "null_count": 998510,
+      "null_pct": 99.851
+    }
+  },
+  "invalid_records": {
+    "invalid_timestamps": 0,
+    "non_positive_or_null_amount": 0,
+    "invalid_latitude": 0,
+    "invalid_longitude": 0,
+    "invalid_is_fraud_label": 0
+  },
+  "amount_outlier_summary": {
+    "min": 1.0,
+    "q1": 9.86,
+    "median": 20.09,
+    "mean": 38.2004,
+    "q3": 40.93,
+    "p95": 123.04,
+    "p99": 294.1201,
+    "max": 5000.0,
+    "iqr": 31.07,
+    "upper_iqr_fence": 87.535,
+    "outlier_count": 87583,
+    "outlier_pct": 8.7583
+  },
+  "fraud_class_distribution": {
+    "non_fraud_count": 998510,
+    "fraud_count": 1490,
+    "fraud_rate_pct": 0.149,
+    "imbalance_ratio_non_fraud_to_fraud": 670.14,
+    "fraud_type_breakdown": {
+      "none": 998510,
+      "card_testing": 800,
+      "geo_anomaly": 400,
+      "account_takeover": 210,
+      "money_laundering_ring": 80
+    }
+  },
+  "categorical_summary": {
+    "merchant_category": {
+      "unique_values": 11,
+      "top_values": {
+        "utilities": 109210,
+        "grocery": 108950,
+        "restaurants": 108612,
+        "electronics": 108315,
+        "fashion": 108131,
+        "pharmacy": 107811,
+        "gas_station": 106974,
+        "entertainment": 106326,
+        "travel": 105901,
+        "online_marketplace": 29690,
+        "transfer": 80
+      }
+    },
+    "merchant_country": {
+      "unique_values": 10,
+      "top_values": {
+        "AU": 105155,
+        "BR": 103600,
+        "IN": 100417,
+        "CA": 100283,
+        "ES": 99579,
+        "US": 99087,
+        "IT": 98973,
+        "GB": 98823,
+        "DE": 97909,
+        "FR": 96174
+      }
+    },
+    "transaction_type": {
+      "unique_values": 2,
+      "top_values": {
+        "purchase": 999920,
+        "transfer": 80
+      }
+    },
+    "currency": {
+      "unique_values": 1,
+      "top_values": {
+        "USD": 1000000
+      }
+    },
+    "fraud_type": {
+      "unique_values": 5,
+      "top_values": {
+        "<NULL>": 998510,
+        "card_testing": 800,
+        "geo_anomaly": 400,
+        "account_takeover": 210,
+        "money_laundering_ring": 80
+      }
+    }
+  },
+  "privacy_safeguards": {
+    "sensitive_columns_excluded_from_model_and_ui": [
+      "customer_id",
+      "card_id",
+      "device_id",
+      "ip_address"
+    ],
+    "customer_key_strategy": "One-way SHA-256 truncated surrogate key for anonymous aggregate analysis only."
+  },
+  "processing_decisions": [
+    "Verified 0 invalid timestamps; standardized all timestamps to UTC.",
+    "Verified 0 duplicate transaction_id records; no rows removed for duplication.",
+    "Filled 998510 null fraud_type values where is_fraud=0 with 'none' (and 0 where is_fraud=1 with 'unknown'); 0 rows deleted.",
+    "Trimmed whitespace across categorical columns.",
+    "Preserved high-value amount outliers because extreme transaction values can represent legitimate risk signals.",
+    "Replaced raw customer_id with non-reversible SHA-256 surrogate customer_key and dropped direct identifiers (customer_id, card_id, device_id, ip_address) after causal feature computation."
+  ]
+}

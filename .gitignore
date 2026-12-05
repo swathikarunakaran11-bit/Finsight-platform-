@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+.pytest_cache/
+
+# Raw & large processed data (do NOT commit raw dataset)
+data/raw/*.csv
+data/raw/*.parquet
+data/raw/*.zip
+data/processed/*.parquet
+data/processed/*.csv
+
+# Local artifacts / OS
+.DS_Store
+Thumbs.db
+.ipynb_checkpoints/
+*.log
+
+# Secrets / credentials
+.env
+*.pem
+*.key
+.streamlit/secrets.toml
