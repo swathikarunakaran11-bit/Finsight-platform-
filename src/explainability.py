@@ -63,6 +63,20 @@ def compute_global_permutation_importance(
     return imp_df.reset_index(drop=True)
 
 
+def _safe_int(value: Any, default: int = 0) -> int:
+    """Safely convert numeric or NaN scalar values to int."""
+    if value is None or pd.isna(value):
+        return default
+    return int(value)
+
+
+def _safe_float(value: Any, default: float = 0.0) -> float:
+    """Safely convert numeric or NaN scalar values to float."""
+    if value is None or pd.isna(value):
+        return default
+    return float(value)
+
+
 def explain_single_transaction(
     row: pd.Series,
     prob: float,
@@ -72,17 +86,17 @@ def explain_single_transaction(
     """Generate contributing risk factors and a plain-English explanation for one transaction."""
     reasons: List[Tuple[float, str, str]] = []
 
-    amt = float(row.get("amount", 0.0))
-    p95_amt = float(baseline_stats.get("amount_p95", 123.0))
-    ratio = float(row.get("amount_to_cust_prior_avg_ratio", 1.0))
-    prior_txns = int(row.get("cust_prior_txns", 0))
-    is_new_dev = int(row.get("is_new_device_for_cust", 0))
-    is_new_ip = int(row.get("is_new_ip_prefix_for_cust", 0))
-    is_transfer = int(row.get("is_transfer", 0))
-    is_country_change = int(row.get("is_country_change", 0))
+    amt = _safe_float(row.get("amount", 0.0), 0.0)
+    p95_amt = _safe_float(baseline_stats.get("amount_p95", 123.0), 123.0)
+    ratio = _safe_float(row.get("amount_to_cust_prior_avg_ratio", 1.0), 1.0)
+    prior_txns = _safe_int(row.get("cust_prior_txns", 0), 0)
+    is_new_dev = _safe_int(row.get("is_new_device_for_cust", 0), 0)
+    is_new_ip = _safe_int(row.get("is_new_ip_prefix_for_cust", 0), 0)
+    is_transfer = _safe_int(row.get("is_transfer", 0), 0)
+    is_country_change = _safe_int(row.get("is_country_change", 0), 0)
     mins_prev = row.get("mins_since_prev_cust_txn", np.nan)
-    card_txns = int(row.get("card_prior_txns", 0))
-    tx_hour = int(row.get("tx_hour_utc", 12))
+    card_txns = _safe_int(row.get("card_prior_txns", 0), 0)
+    tx_hour = _safe_int(row.get("tx_hour_utc", 12), 12)
 
     if is_transfer == 1:
         reasons.append((3.0, "Transfer transaction", "transaction type is a transfer, which showed elevated anomaly rates in historical data"))

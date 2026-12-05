@@ -3,7 +3,7 @@
 **FinSight** is an end-to-end financial transaction intelligence, DuckDB SQL analytics, calibrated fraud-risk triage, and live transaction prediction platform built with Python, DuckDB, Scikit-learn, Plotly, and Streamlit.
 
 - **GitHub Repository:** [https://github.com/swathikarunakaran11-bit/Finsight-platform-](https://github.com/swathikarunakaran11-bit/Finsight-platform-)
-- **Live Demo URL (Placeholder):** `https://<your-streamlit-app>.streamlit.app` *(Deploy `app.py` on Streamlit Community Cloud and replace this placeholder with your verified public URL.)*
+- **Deployment Status:** Pending public URL verification on Streamlit Community Cloud (`app.py` cloud sample fallback & dependencies verified locally; public URL will be added once verified).
 
 > **Synthetic Data & Scope Disclaimer:** All analytics and model outputs in FinSight use a **fully synthetic** banking transaction dataset (Mendeley DOI: [`10.17632/ktbthg777x.2`](https://data.mendeley.com/datasets/ktbthg777x/2), CC BY 4.0) for research, education, and technical interview demonstration. Results do not represent real bank customer data or confirmed financial losses, and predicted probabilities are statistical risk indicators for analyst triage rather than automated fraud blocking decisions.
 
@@ -178,3 +178,10 @@ To run the full `1,000,000`-row local pipeline:
 - Incorporate customer home-location and IP-country geolocation enrichment (if available in future schema versions) to enable genuine `geo_anomaly` separation.
 - Add SHAP TreeExplainer local force/waterfall visualizations if deployment memory budgets permit.
 - Integrate scheduled post-hoc label feedback loops to evaluate real concept drift vs. score distribution shifts.
+
+---
+
+## 10. License & Attribution
+
+- **Source Code License:** [MIT License](LICENSE) (applies to all FinSight Python, SQL, and Streamlit source code).
+- **Dataset License:** [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) — *Synthetic Banking Transaction Dataset with Multi-Pattern Fraud Labels for Machine Learning Research* (`DOI: 10.17632/ktbthg777x.2`) by Md Mehedi Hasan and Maria Rashid.

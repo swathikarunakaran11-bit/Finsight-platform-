@@ -77,6 +77,16 @@ def test_csv_validation_catches_errors_and_warns_unexpected_categories() -> None
     assert unseen_res["is_valid"] is True
     assert len(unseen_res["warnings"]) >= 1
 
+    # Non-numeric amount, infinite amount, whitespace string, and invalid coordinates
+    edge = df.copy().astype({"amount": "object"})
+    edge.loc[0, "amount"] = "not_a_number"
+    edge.loc[1, "amount"] = float("inf")
+    edge.loc[2, "transaction_id"] = "   "
+    edge.loc[0, "merchant_latitude"] = 95.0
+    edge_res = validate_scoring_dataframe(edge)
+    assert edge_res["is_valid"] is False
+    assert len(edge_res["errors"]) >= 3
+
 
 def test_isolated_single_row_flags_unavailable_history_features() -> None:
     single = _sample_batch_csv_df().iloc[[0]].drop(
@@ -86,6 +96,13 @@ def test_isolated_single_row_flags_unavailable_history_features() -> None:
     assert "log_amount" in prov["derived_features"]
     assert "is_new_device_for_cust" in prov["unavailable_history_features"]
     assert pd.isna(enriched.loc[enriched.index[0], "cust_prior_avg_amount"])
+
+    # Verify full end-to-end scoring on isolated row handles NaN history without crashing
+    scored, meta = score_transactions(single)
+    assert len(scored) == 1
+    assert 0.0 <= float(scored.loc[0, "fraud_probability"]) <= 1.0
+    assert isinstance(scored.loc[0, "risk_explanation"], str) and len(scored.loc[0, "risk_explanation"]) > 0
+    assert "is_new_device_for_cust" in meta["feature_provenance"]["unavailable_history_features"]
 
 
 def test_batch_scoring_and_csv_download_roundtrip() -> None:

@@ -1,91 +1,74 @@
-# FinSight – Complete Project Audit (`PROJECT_AUDIT.md`)
+# FinSight – Production Portfolio Audit (`PROJECT_AUDIT.md`)
 
 **Audit Date:** 2026-12-05  
-**Repository:** `https://github.com/swathikarunakaran11-bit/Finsight-platform-` (branch `main`, HEAD `91da17f`)  
-**Scope:** Complete pre-upgrade inspection of source code, SQL queries, saved ML artifacts, dashboard pages, tests, and deployment readiness.
+**Repository:** `https://github.com/swathikarunakaran11-bit/Finsight-platform-` (branch `main`)  
+**Scope:** Post-upgrade portfolio verification of architecture, ML pipeline, live inference, SQL analytics, tests, CI/CD, licensing, and deployment readiness.
 
 ---
 
-## 1. Existing Architecture
+## 1. Current Repository Architecture
 
 ```text
 FinSight/
-├── app.py                              # Streamlit entry point & sidebar navigation/filtering
-├── requirements.txt                    # Unpinned lower-bound Python dependencies
+├── app.py                              # 9-page Streamlit entry point, caching, global filters & logging
+├── requirements.txt                    # Compatible Python 3.11 dependency bounds
 ├── pytest.ini                          # Pytest pythonpath & testpaths configuration
+├── LICENSE                             # MIT License for source code (separate from dataset CC BY 4.0)
+├── README.md                           # Portfolio documentation with measured synthetic metrics & screenshots
+├── CHANGELOG.md                        # Version history (v1.0.0 -> v2.0.0)
+├── FINAL_VALIDATION_REPORT.md          # Validation summary & before/after metrics
+├── .github/workflows/tests.yml         # Automated CI (compileall, import checks, pytest + AppTest)
 ├── .streamlit/config.toml              # Theme & headless server settings
 ├── src/
-│   ├── data_loader.py                  # Raw/processed/sample resolution & loading
-│   ├── data_validation.py              # Schema, duplicate, invalid-value, outlier checks
-│   ├── feature_engineering.py          # Strictly causal DuckDB window features (21 model features)
+│   ├── data_loader.py                  # Full/sample dataset resolution & provenance metadata
+│   ├── data_validation.py              # Schema, duplicate, invalid-value, outlier checks & JSON report
+│   ├── feature_engineering.py          # Strictly causal DuckDB window features (21 model predictors)
 │   ├── preprocessing.py                # Cleaning, SHA-256 anonymization, Parquet & 50k sample export
 │   ├── analytics.py                    # DuckDB SQL runner (21 queries) + Drift Monitor
-│   ├── fraud_detection.py              # Chronological 70/15/15 ML training, rules & blind-spot analysis
-│   ├── explainability.py               # Permutation importance & rule-assisted plain-English explanations
+│   ├── fraud_detection.py              # Chronological 70/15/15 ML training, curves, threshold/cost & blind-spot analysis
+│   ├── inference.py                    # Reusable batch CSV & single-transaction validation and scoring service
+│   ├── explainability.py               # Permutation importance & plain-English explanations + limitations
 │   ├── confidence.py                   # Post-hoc Isotonic calibrator, entropy confidence & risk tiers
 │   └── business_insights.py            # Programmatic metric-backed insights & markdown generator
-├── sql/
-│   ├── schema.sql
-│   ├── kpi_analysis.sql
-│   ├── fraud_analysis.sql
-│   ├── customer_analysis.sql
-│   └── merchant_analysis.sql
-├── dashboard/                          # 8 Streamlit pages + ui_helpers.py
+├── sql/                                # schema.sql + 21 analytical queries across 4 modules
+├── dashboard/                          # 9 Streamlit pages (Overview through Live Fraud Prediction) + ui_helpers.py
+├── docs/                               # architecture, data_dictionary, model/evaluation methodologies, deployment guide
 ├── models/
-│   ├── fraud_model.joblib              # Trained HistGradientBoosting pipeline + Isotonic calibrator
-│   └── test_evaluation_sample.parquet  # Enriched test-set inspection sample (10,350+ rows, 797 KB)
+│   ├── fraud_model.joblib              # Trained HistGradientBoosting pipeline + Isotonic calibrator (257.7 KB)
+│   └── test_evaluation_sample.parquet  # Enriched test-set inspection sample (796.8 KB)
 ├── reports/
 │   ├── data_quality_report.json
 │   ├── model_evaluation.json
 │   └── business_insights.md
-├── screenshots/                        # 3 live dashboard screenshots
-└── tests/                              # 3 pytest modules (13 passing tests)
+├── screenshots/                        # 3 dashboard screenshots referenced in README.md
+└── tests/                              # Automated unit, inference, SQL, and Streamlit AppTest suites
 ```
 
 ---
 
-## 2. Existing Functionality
+## 2. Implemented Capabilities Verified
 
-- **Data Pipeline:** Loads the 1,000,000-row Mendeley synthetic dataset (`DOI: 10.17632/ktbthg777x.2`, `CC BY 4.0`), validates schema and missingness (`0` duplicates, `0` invalid timestamps/amounts/coords, `998,510` non-fraud `fraud_type` nulls mapped to `'none'`), computes strictly causal features via DuckDB window functions, anonymizes `customer_id` into `customer_key`, and writes `data/processed/transactions_processed.parquet` (`70.48 MB`) + `data/sample/transactions_sample.parquet` (`4.62 MB`).
-- **SQL Intelligence:** Executes 21 named analytical DuckDB queries covering KPIs, rolling 7-day averages, MoM `LAG` comparisons, category/country risk, customer segmentation, and merchant `ROW_NUMBER`/`DENSE_RANK`/`INNER JOIN` screening.
-- **Dashboard (8 Pages):** Executive Overview, Transaction Intelligence, Fraud Intelligence (+ Drift Monitor), Customer Analytics, Merchant Analytics, Blind-Spot Investigation, Model Performance, and Business Insights.
-
----
-
-## 3. Current ML Workflow & Dataset Characteristics
-
-- **Dataset Scale:** `1,000,000` transactions (`2024-10-30 20:56:15 UTC` to `2025-10-30 20:54:55 UTC`), `99,996` unique customers, `20,080` merchants.
-- **Class Imbalance:** `1,490` fraud rows (`0.149%`, `670.14:1` non-fraud to fraud ratio): `card_testing` (`800`), `geo_anomaly` (`400`), `account_takeover` (`210`), `money_laundering_ring` (`80`).
-- **Split & Leakage Prevention:** Chronological split (`700,000` train / `150,000` validation / `150,000` test), `ColumnTransformer` preprocessing inside `Pipeline` fit on train only, direct identifiers and `fraud_type` excluded, post-hoc Isotonic calibration fit strictly on validation scores.
-- **Current Measured Test Results (`HistGradientBoosting` + Isotonic Calibration, threshold `0.95`):**
-  - Precision: `1.0000`, Recall: `0.7256`, F1: `0.8410`, PR-AUC: `0.7262`, ROC-AUC: `0.8670`, Brier Score: `0.000398`
-  - Fraud-type recall: `card_testing` `100%` (`107/107`), `account_takeover` `100%` (`36/36`), `money_laundering_ring` `100%` (`13/13`), **`geo_anomaly` `0%` (`0/59`)**.
+- **Data Engineering & Privacy:** Loads the `1,000,000`-row Mendeley synthetic dataset (`DOI: 10.17632/ktbthg777x.2`, `CC BY 4.0`), verifies `0` duplicates and `0` invalid timestamps/amounts/coords, standardizes `998,510` non-fraud `fraud_type` nulls to `'none'`, drops raw direct identifiers (`customer_id`, `card_id`, `device_id`, `ip_address`) after causal feature computation, and keeps `data/raw/` and `data/processed/` excluded via `.gitignore`.
+- **SQL Analytics:** `21` parameterized DuckDB queries covering volume/value KPIs, rolling 7-day averages, monthly MoM `LAG` deltas, category/country risk, anonymized customer cohorts, and merchant `ROW_NUMBER`/`DENSE_RANK`/`INNER JOIN` screening, with `COALESCE` null safety for empty filter selections.
+- **ML Training, Calibration & Evaluation:** Chronological `70/15/15` split (`700k` train / `150k` val / `150k` test), `ColumnTransformer` fit strictly on train, `HistGradientBoosting` selected on validation PR-AUC (`0.7620`), and post-hoc Isotonic calibration fit on validation probabilities. Includes ROC/PR curves, full classification report, validation cost-sensitive threshold analysis, and FP/FN error analysis.
+- **Live Fraud Prediction (`src/inference.py`, `dashboard/live_prediction.py`):** Batch CSV validation (missing columns, missing/blank values, non-numeric/non-positive/infinite amounts, bad timestamps, optional coordinate bounds, unexpected categorical warnings), zero-skew feature derivation, isolated single-row feature limitation disclosure, plain-English explanations, and scored CSV download.
 
 ---
 
-## 4. Identified Bugs, Gaps & Deployment Risks
+## 3. Measured Synthetic Dataset Performance & Limitations
 
-### Visual / UI & Code Issues
-1. **Plotly Legend Overlap (`dashboard/ui_helpers.py`):** In `style_plotly()`, horizontal legends anchored at `y=1.02` overlap multi-item category legends with chart titles (observed in `screenshots/merchant_analytics.png`).
-2. **Unpinned `requirements.txt`:** Uses open `>=` lower bounds without upper/compatible bounds or CI verification.
-
-### Missing Features
-1. **Live Fraud Prediction Engine:** No interactive scoring service (`src/inference.py`) or Streamlit page for CSV batch upload, schema validation, single-transaction prediction, plain-English explanations, or downloadable scored CSVs.
-2. **`geo_anomaly` Root-Cause Investigation:** `0%` test recall on `geo_anomaly` (`59` test cases) has not yet been deeply investigated for causal velocity/impossible-travel/country-novelty signals.
-3. **Advanced Evaluation Views:** `dashboard/model_performance.py` lacks ROC curve, Precision-Recall curve, full classification report, threshold/cost-sensitive trade-off analysis, and False Positive / False Negative error drilldowns.
-4. **CI/CD & Architecture Docs:** Missing `.github/workflows/tests.yml`, `docs/*.md`, `CHANGELOG.md`, and `FINAL_VALIDATION_REPORT.md`.
-
-### Deployment Risks
-1. **Training-Serving Skew Risk:** A standalone inference page must reuse the exact feature definitions from `src/feature_engineering.py` and explicitly clarify which historical features cannot be computed from an isolated single row vs. a multi-row customer batch.
-2. **Missing Model/Artifact Resilience:** Streamlit Cloud deployments need `@st.cache_resource` for `models/fraud_model.joblib` and graceful error handling if artifacts are missing.
-3. **Large Local Files:** `data/raw/` (`175.5 MB`) and `data/processed/` (`70.48 MB`) must remain strictly excluded via `.gitignore`.
+Evaluated on `150,000` untouched chronological synthetic test transactions (`215` frauds):
+- **Precision / Recall / F1 (`threshold = 0.95`):** `1.0000` / `0.7256` / `0.8410` (`156` TP, `0` FP, `59` FN)
+- **PR-AUC / ROC-AUC / Calibrated Brier:** `0.7262` / `0.8670` / `0.000398` (uncalibrated Brier: `0.032284`)
+- **Pattern-Level Recall:** `card_testing` `107/107` (`100%`), `account_takeover` `36/36` (`100%`), `money_laundering_ring` `13/13` (`100%`), `geo_anomaly` `0/59` (`0%`).
+- **Geo-Anomaly Limitation:** Empirical 1M audit (`400` `geo_anomaly` vs. `998,510` non-fraud) and a 5-feature causal geo ablation (`ROC-AUC 0.8670 -> 0.8543`, `geo_anomaly` recall `0/59 -> 0/59`) confirm the exported synthetic CSV omits customer home-location and IP-country enrichment while normal traffic already jumps countries randomly (`63.17%` new-country rate).
 
 ---
 
-## 5. Recommended Development Sequence
+## 4. Final Audit Cleanup & Hardening
 
-1. **Phase 3 (First, to lock feature schema):** Deep-dive investigation into `geo_anomaly` patterns on the 1M dataset; add only statistically justified causal features if warranted, re-evaluate on the untouched chronological test split, or document honest limitations.
-2. **Phase 2:** Build reusable `src/inference.py` and the new `"9. Live Fraud Prediction"` Streamlit page (batch CSV upload, validation, single-transaction form, risk tiers, explanations, CSV download).
-3. **Phase 4 & 5:** Upgrade `src/fraud_detection.py`, `src/explainability.py`, and `dashboard/model_performance.py` with ROC/PR curves, classification report, cost-sensitive threshold analysis, and FP/FN error analysis; fix Plotly legend overlap in `dashboard/ui_helpers.py`.
-4. **Phase 6:** Harden exception handling, logging, and DuckDB SQL query safety/performance.
-5. **Phase 7–12:** Expand pytest coverage, add `.github/workflows/tests.yml`, pin compatible `requirements.txt`, author `docs/*.md`, rewrite `README.md`, create `CHANGELOG.md` and `FINAL_VALIDATION_REPORT.md`, run full validation, and push to `origin/main`.
+1. Replaced `README.md` live demo URL placeholder with explicit pending deployment status until public URL verification.
+2. Removed 3 redundant root screenshot files (`overview.png`, `merchant count.png`, `model performance.png`), retaining the 3 clean screenshots inside `screenshots/`.
+3. Added `LICENSE` (MIT for code, clearly separated from `CC BY 4.0` for the synthetic dataset).
+4. Strengthened `src/inference.py` validation for infinite amounts, whitespace-only required strings, and optional lat/lon bounds.
+5. Added `tests/test_dashboard_apptest.py` so CI automatically verifies all 9 Streamlit pages and interactive single-transaction scoring.

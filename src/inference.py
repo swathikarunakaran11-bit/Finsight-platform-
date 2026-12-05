@@ -108,15 +108,36 @@ def validate_scoring_dataframe(df: pd.DataFrame) -> Dict[str, Any]:
     if null_counts:
         errors.append(f"Missing values found in required columns: {null_counts}")
 
+    str_cols = ["transaction_id", "merchant_category", "merchant_country", "transaction_type"]
+    blank_cols = [
+        col
+        for col in str_cols
+        if work[col].dropna().astype(str).str.strip().eq("").any()
+    ]
+    if blank_cols:
+        errors.append(f"Blank/whitespace-only values found in required string column(s): {', '.join(blank_cols)}")
+
     parsed_ts = pd.to_datetime(work["timestamp"], utc=True, errors="coerce")
     bad_ts = int(parsed_ts.isna().sum())
     if bad_ts > 0:
         errors.append(f"{bad_ts} row(s) have unparseable timestamps (expected ISO-8601 or YYYY-MM-DD HH:MM:SS).")
 
     numeric_amt = pd.to_numeric(work["amount"], errors="coerce")
-    bad_amt = int((numeric_amt.isna() | (numeric_amt <= 0)).sum())
+    bad_amt = int((numeric_amt.isna() | (~np.isfinite(numeric_amt)) | (numeric_amt <= 0)).sum())
     if bad_amt > 0:
-        errors.append(f"{bad_amt} row(s) have missing, non-numeric, or non-positive (<= 0) transaction amounts.")
+        errors.append(f"{bad_amt} row(s) have missing, non-numeric, infinite, or non-positive (<= 0) transaction amounts.")
+
+    if "merchant_latitude" in work.columns:
+        lat_num = pd.to_numeric(work["merchant_latitude"], errors="coerce")
+        bad_lat = int((lat_num.isna() | (lat_num < -90) | (lat_num > 90)).sum())
+        if bad_lat > 0:
+            errors.append(f"{bad_lat} row(s) have invalid merchant_latitude (expected [-90, 90]).")
+
+    if "merchant_longitude" in work.columns:
+        lon_num = pd.to_numeric(work["merchant_longitude"], errors="coerce")
+        bad_lon = int((lon_num.isna() | (lon_num < -180) | (lon_num > 180)).sum())
+        if bad_lon > 0:
+            errors.append(f"{bad_lon} row(s) have invalid merchant_longitude (expected [-180, 180]).")
 
     # Check unexpected categorical values (non-blocking: handled safely by OneHotEncoder(handle_unknown='ignore'))
     for cat_col, known_vals in KNOWN_CATEGORIES.items():
