@@ -240,7 +240,8 @@ def render() -> None:
             submitted = st.form_submit_button("Predict Fraud Risk", type="primary")
 
         if submitted:
-            ts_str = f"{tx_date.isoformat()}T{utc_hour:02d}:00:00+00:00"
+            chosen_date = tx_date[0] if isinstance(tx_date, (tuple, list)) else tx_date
+            ts_str = f"{chosen_date.isoformat()}T{utc_hour:02d}:00:00+00:00"
             row_dict: Dict[str, Any] = {
                 "transaction_id": tx_id.strip() or "SINGLE_TXN_001",
                 "timestamp": ts_str,

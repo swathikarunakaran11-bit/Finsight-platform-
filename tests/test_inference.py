@@ -9,8 +9,10 @@ import pytest
 
 from src.analytics import run_named_query
 from src.data_loader import DatasetNotFoundError
+from src.explainability import explain_single_transaction
 from src.fraud_detection import MODEL_BUNDLE_PATH
 from src.inference import (
+    HISTORY_DEPENDENT_FEATURES,
     InferenceValidationError,
     ModelArtifactNotFoundError,
     load_inference_bundle,
@@ -103,6 +105,58 @@ def test_isolated_single_row_flags_unavailable_history_features() -> None:
     assert 0.0 <= float(scored.loc[0, "fraud_probability"]) <= 1.0
     assert isinstance(scored.loc[0, "risk_explanation"], str) and len(scored.loc[0, "risk_explanation"]) > 0
     assert "is_new_device_for_cust" in meta["feature_provenance"]["unavailable_history_features"]
+
+
+def test_regression_isolated_explicit_nan_and_inf_history_features() -> None:
+    """Regression test: isolated transactions with explicit NaN/NA/inf history must not fail int conversion."""
+    base = pd.DataFrame(
+        [
+            {
+                "transaction_id": "ISO_NAN_1",
+                "timestamp": "2026-12-05T14:00:00+00:00",
+                "merchant_category": "restaurants",
+                "merchant_country": "US",
+                "transaction_type": "purchase",
+                "amount": 52.75,
+            }
+        ]
+    )
+    with_nan_hist = base.copy()
+    for col in HISTORY_DEPENDENT_FEATURES:
+        with_nan_hist[col] = float("nan")
+
+    scored_nan, meta_nan = score_transactions(with_nan_hist)
+    assert len(scored_nan) == 1
+    assert 0.0 <= float(scored_nan.loc[0, "fraud_probability"]) <= 1.0
+    assert set(HISTORY_DEPENDENT_FEATURES).issubset(
+        set(meta_nan["feature_provenance"]["unavailable_history_features"])
+    )
+
+    with_inf_hist = base.copy()
+    for col in HISTORY_DEPENDENT_FEATURES:
+        with_inf_hist[col] = float("inf")
+    scored_inf, _ = score_transactions(with_inf_hist)
+    assert len(scored_inf) == 1
+    assert 0.0 <= float(scored_inf.loc[0, "fraud_probability"]) <= 1.0
+
+    # Direct explain_single_transaction resilience against NaN, pd.NA, and +/-inf
+    series_edge = pd.Series(
+        {
+            "amount": 150.0,
+            "cust_prior_txns": float("nan"),
+            "amount_to_cust_prior_avg_ratio": float("inf"),
+            "is_new_device_for_cust": pd.NA,
+            "is_new_ip_prefix_for_cust": float("nan"),
+            "is_transfer": 0,
+            "is_country_change": float("-inf"),
+            "mins_since_prev_cust_txn": float("inf"),
+            "card_prior_txns": pd.NA,
+            "tx_hour_utc": float("nan"),
+        }
+    )
+    exp = explain_single_transaction(series_edge, 0.25, "Medium Risk", {"amount_p95": 123.0})
+    assert "plain_english_explanation" in exp
+    assert len(exp["contributing_factors"]) >= 1
 
 
 def test_batch_scoring_and_csv_download_roundtrip() -> None:

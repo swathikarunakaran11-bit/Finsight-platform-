@@ -179,7 +179,11 @@ def prepare_inference_features(
     """
     work = df.copy()
     work["timestamp"] = pd.to_datetime(work["timestamp"], utc=True, errors="raise")
+    if work["timestamp"].isna().any():
+        raise InferenceValidationError("Timestamp column contains null/NaT values.")
     work["amount"] = pd.to_numeric(work["amount"], errors="raise").astype(float)
+    if (~np.isfinite(work["amount"])).any():
+        raise InferenceValidationError("Amount column contains non-finite values.")
     for col in MODEL_CATEGORICAL_FEATURES:
         work[col] = work[col].astype(str).str.strip()
 
@@ -242,7 +246,14 @@ def prepare_inference_features(
     unavailable: List[str] = []
     for feat in HISTORY_DEPENDENT_FEATURES:
         if feat in enriched.columns:
-            derived.append(feat)
+            # Preserve NaN for missing history so the trained SimpleImputer handles it as intended;
+            # coerce non-finite inf/-inf to NaN to prevent scaler errors.
+            col_num = pd.to_numeric(enriched[feat], errors="coerce").astype(float)
+            enriched[feat] = col_num.where(np.isfinite(col_num), np.nan)
+            if enriched[feat].isna().all():
+                unavailable.append(feat)
+            else:
+                derived.append(feat)
         else:
             enriched[feat] = np.nan
             unavailable.append(feat)

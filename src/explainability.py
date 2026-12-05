@@ -64,17 +64,25 @@ def compute_global_permutation_importance(
 
 
 def _safe_int(value: Any, default: int = 0) -> int:
-    """Safely convert numeric or NaN scalar values to int."""
+    """Safely convert numeric, NaN, pd.NA, or infinite scalar values to int."""
     if value is None or pd.isna(value):
         return default
-    return int(value)
+    try:
+        numeric = float(value)
+    except (TypeError, ValueError):
+        return default
+    return int(numeric) if np.isfinite(numeric) else default
 
 
 def _safe_float(value: Any, default: float = 0.0) -> float:
-    """Safely convert numeric or NaN scalar values to float."""
+    """Safely convert numeric, NaN, pd.NA, or infinite scalar values to float."""
     if value is None or pd.isna(value):
         return default
-    return float(value)
+    try:
+        numeric = float(value)
+    except (TypeError, ValueError):
+        return default
+    return numeric if np.isfinite(numeric) else default
 
 
 def explain_single_transaction(
@@ -94,7 +102,7 @@ def explain_single_transaction(
     is_new_ip = _safe_int(row.get("is_new_ip_prefix_for_cust", 0), 0)
     is_transfer = _safe_int(row.get("is_transfer", 0), 0)
     is_country_change = _safe_int(row.get("is_country_change", 0), 0)
-    mins_prev = row.get("mins_since_prev_cust_txn", np.nan)
+    mins_prev_val = _safe_float(row.get("mins_since_prev_cust_txn", np.nan), default=np.nan)
     card_txns = _safe_int(row.get("card_prior_txns", 0), 0)
     tx_hour = _safe_int(row.get("tx_hour_utc", 12), 12)
 
@@ -110,8 +118,8 @@ def explain_single_transaction(
         reasons.append((1.8, f"Amount {ratio:.1f}x customer average", f"amount is {ratio:.1f}x higher than this customer's historical average"))
     if amt <= 5.0 and card_txns >= 8:
         reasons.append((1.7, f"Micro-amount (${amt:.2f}) with high card activity", f"small amount (${amt:.2f}) on a card with {card_txns} prior transactions resembles card-testing patterns"))
-    if pd.notna(mins_prev) and float(mins_prev) < 60.0:
-        reasons.append((1.5, f"Rapid repeat ({float(mins_prev):.0f} mins)", f"occurred {float(mins_prev):.0f} minutes after the customer's previous transaction"))
+    if np.isfinite(mins_prev_val) and mins_prev_val < 60.0:
+        reasons.append((1.5, f"Rapid repeat ({mins_prev_val:.0f} mins)", f"occurred {mins_prev_val:.0f} minutes after the customer's previous transaction"))
     if is_country_change == 1:
         reasons.append((1.1, "Country shift", "merchant country differs from the customer's previous transaction"))
     if 0 <= tx_hour <= 5:
