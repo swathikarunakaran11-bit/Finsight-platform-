@@ -100,14 +100,20 @@ def render_kpi_card(
 
 
 def style_plotly(fig: go.Figure, height: int = 380) -> go.Figure:
-    """Apply consistent enterprise Plotly styling."""
+    """Apply consistent enterprise Plotly styling without legend/title overlap."""
     fig.update_layout(
         template="plotly_white",
         height=height,
-        margin=dict(l=30, r=20, t=52, b=35),
+        margin=dict(l=30, r=20, t=56, b=55),
         font=dict(family="Inter, sans-serif", size=12, color=NAVY),
         title_font=dict(size=15, color=NAVY),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1.0),
+        legend=dict(
+            orientation="h",
+            yanchor="top",
+            y=-0.18,
+            xanchor="center",
+            x=0.5,
+        ),
         hovermode="x unified",
     )
     return fig

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 import re
 from typing import Any, Dict, List, Optional, Tuple
@@ -10,8 +11,9 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from src.data_loader import PROJECT_ROOT, resolve_data_source
+from src.data_loader import DatasetNotFoundError, PROJECT_ROOT, resolve_data_source
 
+logger = logging.getLogger(__name__)
 SQL_DIR = PROJECT_ROOT / "sql"
 
 
@@ -54,10 +56,12 @@ def get_duckdb_connection(
     if parquet_path is None:
         resolved_path, _ = resolve_data_source(prefer_processed=True)
         parquet_path = resolved_path
+    elif not Path(parquet_path).exists():
+        raise DatasetNotFoundError(f"Analytical Parquet file not found at '{parquet_path}'.")
 
     con = duckdb.connect(database=":memory:")
     schema_sql = (SQL_DIR / "schema.sql").read_text(encoding="utf-8")
-    posix_path = str(parquet_path).replace("\\", "/")
+    posix_path = str(parquet_path).replace("\\", "/").replace("'", "''")
     con.execute(schema_sql.format(parquet_path=posix_path))
 
     if filters:

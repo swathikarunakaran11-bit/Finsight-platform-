@@ -6,13 +6,13 @@
 -- Query 1-4 & 7-10: Core executive KPIs (volume, value, avg, median, fraud metrics)
 SELECT
     COUNT(*) AS total_transactions,
-    ROUND(SUM(amount), 2) AS total_transaction_value,
-    ROUND(AVG(amount), 2) AS avg_transaction_amount,
-    ROUND(MEDIAN(amount), 2) AS median_transaction_amount,
-    SUM(CASE WHEN is_fraud = 1 THEN 1 ELSE 0 END) AS fraud_transaction_count,
-    ROUND(100.0 * SUM(CASE WHEN is_fraud = 1 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 4) AS fraud_rate_pct,
-    ROUND(SUM(CASE WHEN is_fraud = 1 THEN amount ELSE 0.0 END), 2) AS fraud_transaction_value,
-    ROUND(100.0 * SUM(CASE WHEN is_fraud = 1 THEN amount ELSE 0.0 END) / NULLIF(SUM(amount), 0), 4) AS fraud_value_share_pct
+    COALESCE(ROUND(SUM(amount), 2), 0.0) AS total_transaction_value,
+    COALESCE(ROUND(AVG(amount), 2), 0.0) AS avg_transaction_amount,
+    COALESCE(ROUND(MEDIAN(amount), 2), 0.0) AS median_transaction_amount,
+    COALESCE(SUM(CASE WHEN is_fraud = 1 THEN 1 ELSE 0 END), 0) AS fraud_transaction_count,
+    COALESCE(ROUND(100.0 * SUM(CASE WHEN is_fraud = 1 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 4), 0.0) AS fraud_rate_pct,
+    COALESCE(ROUND(SUM(CASE WHEN is_fraud = 1 THEN amount ELSE 0.0 END), 2), 0.0) AS fraud_transaction_value,
+    COALESCE(ROUND(100.0 * SUM(CASE WHEN is_fraud = 1 THEN amount ELSE 0.0 END) / NULLIF(SUM(amount), 0), 4), 0.0) AS fraud_value_share_pct
 FROM transactions;
 
 -- name: daily_transaction_trends

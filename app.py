@@ -5,15 +5,23 @@ Main Streamlit application entry point.
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 from typing import Any, Dict, Tuple
 import streamlit as st
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+)
+logger = logging.getLogger(__name__)
 
 from dashboard import (
     blindspot_investigation,
     business_insights,
     customer_analysis,
     fraud_intelligence,
+    live_prediction,
     merchant_analysis,
     model_performance,
     overview,
@@ -96,6 +104,7 @@ def main() -> None:
         "6. Blind-Spot Investigation",
         "7. Model Performance",
         "8. Business Insights",
+        "9. Live Fraud Prediction",
     ]
     selected_page = st.sidebar.radio("Navigation", pages, index=0)
 
@@ -142,22 +151,28 @@ def main() -> None:
     }
 
     with st.spinner(f"Rendering {selected_page}..."):
-        if selected_page == "1. Executive Overview":
-            overview.render(parquet_path=parquet_path, filters=filters)
-        elif selected_page == "2. Transaction Intelligence":
-            transaction_analysis.render(parquet_path=parquet_path, filters=filters)
-        elif selected_page == "3. Fraud Intelligence":
-            fraud_intelligence.render(parquet_path=parquet_path, filters=filters)
-        elif selected_page == "4. Customer Analytics":
-            customer_analysis.render(parquet_path=parquet_path, filters=filters)
-        elif selected_page == "5. Merchant Analytics":
-            merchant_analysis.render(parquet_path=parquet_path, filters=filters)
-        elif selected_page == "6. Blind-Spot Investigation":
-            blindspot_investigation.render()
-        elif selected_page == "7. Model Performance":
-            model_performance.render()
-        elif selected_page == "8. Business Insights":
-            business_insights.render(parquet_path=parquet_path, filters=filters)
+        try:
+            if selected_page == "1. Executive Overview":
+                overview.render(parquet_path=parquet_path, filters=filters)
+            elif selected_page == "2. Transaction Intelligence":
+                transaction_analysis.render(parquet_path=parquet_path, filters=filters)
+            elif selected_page == "3. Fraud Intelligence":
+                fraud_intelligence.render(parquet_path=parquet_path, filters=filters)
+            elif selected_page == "4. Customer Analytics":
+                customer_analysis.render(parquet_path=parquet_path, filters=filters)
+            elif selected_page == "5. Merchant Analytics":
+                merchant_analysis.render(parquet_path=parquet_path, filters=filters)
+            elif selected_page == "6. Blind-Spot Investigation":
+                blindspot_investigation.render()
+            elif selected_page == "7. Model Performance":
+                model_performance.render()
+            elif selected_page == "8. Business Insights":
+                business_insights.render(parquet_path=parquet_path, filters=filters)
+            elif selected_page == "9. Live Fraud Prediction":
+                live_prediction.render()
+        except Exception as exc:
+            logger.exception("Error rendering page '%s'", selected_page)
+            st.error(f"An error occurred while rendering '{selected_page}': {exc}")
 
 
 if __name__ == "__main__":

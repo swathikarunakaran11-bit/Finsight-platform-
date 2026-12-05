@@ -15,6 +15,12 @@ EXPLANATION_DISCLAIMER = (
     "feature contributions do not prove that a feature caused fraud."
 )
 
+EXPLANATION_LIMITATIONS = [
+    "Feature attributions reflect statistical association inside the trained model, not causal proof of fraud.",
+    "For isolated transactions without customer history, historical behavioral signals cannot be computed and are imputed via training medians.",
+    "Geo-anomaly patterns lacking home-location/IP-country fields in the source schema remain a known detection blind spot.",
+]
+
 
 def compute_global_permutation_importance(
     pipeline: Any,
@@ -117,4 +123,5 @@ def explain_single_transaction(
         "contributing_factors": top_factors,
         "plain_english_explanation": summary,
         "disclaimer": EXPLANATION_DISCLAIMER,
+        "limitations": EXPLANATION_LIMITATIONS,
     }
