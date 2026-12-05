@@ -6,6 +6,29 @@
 
 ---
 
+## Business Problem & Objectives
+
+### Business Problem
+Financial institutions process high volumes of daily transactions where suspicious behavior is rare, subtle, and evolving. Static rule-based thresholds (such as flagging only high-dollar transactions) frequently miss low-value patterns like card testing while flooding analysts with false-positive alerts.
+
+### Project Objectives
+- Deliver reproducible portfolio KPIs, category/merchant performance, and temporal trends backed by analytical SQL (`DuckDB`).
+- Enforce documented data validation, missing-value rules, and privacy-preserving identifier anonymization (`SHA-256` surrogate keys).
+- Compare transparent rule-based heuristics against a calibrated ML baseline via **Fraud Blind-Spot Investigation**.
+- Provide plain-English risk explanations, probability calibration (`Brier Score`), and programmatic business recommendations.
+
+---
+
+## Technology Stack
+
+- **Language & Data Processing:** Python 3.11, Pandas, NumPy, PyArrow
+- **Analytical SQL Engine:** DuckDB (21 named analytical queries across 5 SQL files)
+- **Machine Learning & Calibration:** Scikit-learn (`Pipeline`, `ColumnTransformer`, `HistGradientBoostingClassifier`, `RandomForestClassifier`, `LogisticRegression`, `IsotonicRegression`), Joblib
+- **Visualization & UI:** Streamlit, Plotly
+- **Testing & Version Control:** Pytest, Git, GitHub, Streamlit Community Cloud
+
+---
+
 ## System Architecture
 
 ```mermaid
@@ -128,3 +151,12 @@ pytest -v
 ## Screenshots
 
 Place captured dashboard screenshots in `screenshots/` (e.g., `overview.png`, `blindspot_investigation.png`, `model_performance.png`).
+
+---
+
+## Project Limitations
+
+- **Synthetic Data Scope:** All records are synthetically generated (`1,000,000` rows, `0.149%` fraud rate) and do not represent live bank production traffic or confirmed monetary losses.
+- **Unobserved Pattern Constraints:** Without external device-fingerprinting or customer home-location graphs, `geo_anomaly` events (`59` test cases) achieved `0.0%` recall because their surface attributes match baseline multi-country customer behavior.
+- **Cloud Sample Fallback:** When deployed without the `70.48 MB` local processed Parquet file, the dashboard falls back to a `50,000`-row stratified sample (`data/sample/transactions_sample.parquet`) with clear provenance labeling.
+- **Prototype Triage Only:** Calibrated probabilities (`Low`, `Medium`, `High Risk`) are investigation indicators for analysts, not automated transaction blocking decisions.

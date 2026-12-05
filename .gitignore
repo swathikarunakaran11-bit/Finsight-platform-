@@ -10,21 +10,34 @@ venv/
 ENV/
 .pytest_cache/
 
-# Raw & large processed data (do NOT commit raw dataset)
-data/raw/*.csv
-data/raw/*.parquet
-data/raw/*.zip
-data/processed/*.parquet
-data/processed/*.csv
+# Raw, processed & private datasets (NEVER upload raw banking data)
+data/raw/
+data/processed/
+*.csv
+*.zip
+*.xlsx
 
-# Local artifacts / OS
+# Local database files
+*.db
+*.sqlite
+*.sqlite3
+*.duckdb
+*.duckdb.wal
+
+# Temporary & IDE files
 .DS_Store
 Thumbs.db
 .ipynb_checkpoints/
 *.log
+*.tmp
+*.bak
+*.swp
+.vscode/
+.idea/
 
 # Secrets / credentials
 .env
+.env.*
 *.pem
 *.key
 .streamlit/secrets.toml
